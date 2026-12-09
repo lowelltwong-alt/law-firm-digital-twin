@@ -6,10 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "law-firm-digital-twin"
 version = "0.1.0"
 description = "Deterministic green-data simulation skeleton for an AI-first insurance defense law firm."
+readme = "README.md"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
 simulation = ["simpy==4.1.2"]
+dev = ["pytest>=8", "simpy==4.1.2"]
 
 [project.scripts]
 law-firm-digital-twin = "law_firm_digital_twin.cli:main"

@@ -136,8 +136,32 @@ def test_cache_rejects_tampered_launch_evidence_chain() -> None:
         replay_semantics_hash=receipt.replay_semantics_hash,
         run_count=receipt.fresh_process_count,
     )
-    assert "E2C-001:receipt_id_invalid" in errors
-    assert "E2C-015:launch_evidence_chain_invalid" in errors
+    # The receipt id binds the chain hash, not the raw evidence, so swapping
+    # evidence alone breaks the chain check while the id still matches.
+    assert errors == ("E2C-015:launch_evidence_chain_invalid",)
+
+
+def test_cache_rejects_tampered_launch_evidence_with_recomputed_chain() -> None:
+    receipt = _receipt()
+    forged_evidence = (
+        (1, "f" * 64),
+        *receipt.launch_evidence[1:],
+    )
+    attacked = replace(
+        receipt,
+        launch_evidence=forged_evidence,
+        launch_evidence_chain_hash=MODULE.digest(forged_evidence),
+    )
+    errors = MODULE._validate_cached_receipt(
+        attacked,
+        environment_hash=receipt.environment_hash,
+        input_commitment=receipt.input_commitment,
+        replay_semantics_hash=receipt.replay_semantics_hash,
+        run_count=receipt.fresh_process_count,
+    )
+    # A consistent forged chain passes the chain check but no longer matches
+    # the receipt id that committed to the original chain hash.
+    assert errors == ("E2C-001:receipt_id_invalid",)
 
 def test_cached_public_summary_excludes_state_keys_and_disposition() -> None:
     summary = MODULE.build_public_summary(_receipt())
