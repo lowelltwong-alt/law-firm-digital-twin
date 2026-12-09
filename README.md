@@ -53,16 +53,18 @@ trial_appeal        arm_b   defense_favorable   yes     pass   reconciled
 
 Paired comparison per route (arm mapping withheld):
   early_settlement    work value 700.00 vs 900.00  (difference 200.00)
-  mediation_impasse   work value 700.00 vs 900.00  (difference 200.00)
-  dispositive         work value 700.00 vs 900.00  (difference 200.00)
-  trial_appeal        work value 700.00 vs 900.00  (difference 200.00)
+  mediation_impasse   work value 1400.00 vs 1800.00  (difference 400.00)
+  dispositive         work value 2100.00 vs 2700.00  (difference 600.00)
+  trial_appeal        work value 4200.00 vs 5400.00  (difference 1200.00)
 
 8 matters simulated, all closed, audited, and reconciled.
-bundle hash: 1df2a10f0f1f087972158e52c1f59a09d437aa9c5a686fb5cb9b6fd2e861aeb5
+bundle hash: cfe8a62dcb60f1b6270eb3faf8818569e6f4df99a15c879e8a2b6d8a34826223
 Same seed, same hash: rerun to verify the simulation is deterministic.
 ```
 
 What just happened: one synthetic employment lawsuit was run eight times, once per firm arm for each of four ways a case can end. Each run went from intake and conflict check through deadlines, discovery, a deposition, an expert, resolution, billing, an invoice dispute, and closing the books. The auditor then checked each run independently.
+
+The work values are fixed scenario inputs, not findings. Each arm records a set amount of work, scaled by how far the matter runs (a trial and appeal records six times the work of an early settlement). What the demo shows is that the harness carries those inputs through billing, audit, and a blind comparison without leaking which arm is which.
 
 Other things to try:
 
@@ -111,6 +113,20 @@ Good places to start reading:
 - [docs/walking_skeleton_acceptance.md](docs/walking_skeleton_acceptance.md) for the 13 requirements the demo satisfies
 - [docs/g2_scale_architecture.md](docs/g2_scale_architecture.md) for the design
 - [docs/decisions/](docs/decisions/) for why each major choice was made
+
+## Where this fits
+
+This is one of seven repositories that together sketch an operating system for a law firm that uses AI under supervision. Each one runs on its own with synthetic data.
+
+| Repository | What it does |
+| --- | --- |
+| [LawFirm-os-semantic-substrate](https://github.com/lowelltwong-alt/LawFirm-os-semantic-substrate) | The shared contracts: schemas, vocabularies, and governance rules the others pin to |
+| [LawFirm-os-intake](https://github.com/lowelltwong-alt/LawFirm-os-intake) | Reads a new case package and prepares a budget proposal for human review |
+| [LawFirm-os-orchestrator](https://github.com/lowelltwong-alt/LawFirm-os-orchestrator) | Runs gated AI workflows and writes an evidence packet for every run |
+| [LawFirm-os-legal-knowledge-runtime](https://github.com/lowelltwong-alt/LawFirm-os-legal-knowledge-runtime) | Checks documents before indexing and assembles context bundles with provenance |
+| [LawFirm-os-exceptions-lake-runtime](https://github.com/lowelltwong-alt/LawFirm-os-exceptions-lake-runtime) | Stores the moments a workflow fails or escalates, as evidence that can be trusted |
+| [LawFirm-os-skills-registry](https://github.com/lowelltwong-alt/LawFirm-os-skills-registry) | Screens agent skills for security problems before they can be installed |
+| [law-firm-digital-twin](https://github.com/lowelltwong-alt/law-firm-digital-twin) | Simulates a traditional firm and an AI-first firm on the same lawsuit, blind |
 
 ## Status and limits
 
