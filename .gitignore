@@ -24,3 +24,5 @@ __pycache__/
 /skill-candidate/
 /skill-approved/
 /skill-install/
+*.egg-info/
+.venv/

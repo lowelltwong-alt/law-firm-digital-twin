@@ -35,9 +35,9 @@
     "worker_boundary_validated": false
   },
   "scanner_mutation_evidence": {
-    "encoding_variant_count": 6,
+    "encoding_variant_count": 12,
     "independent_checker_passed": true,
-    "mutation_count": 80,
+    "mutation_count": 140,
     "surface_count": 10
   },
   "schema": "design_c_g0c_public_readiness_v1"

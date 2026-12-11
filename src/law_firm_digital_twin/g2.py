@@ -554,6 +554,17 @@ def _command(
     )
 
 
+# Synthetic scenario inputs, not findings: a matter that runs further costs more
+# recorded work. The multipliers only keep the four routes from billing the same
+# amount; they are fixed assumptions and predict nothing.
+_ROUTE_EFFORT_MULTIPLIER = {
+    Route.EARLY_SETTLEMENT: Decimal("1"),
+    Route.MEDIATION_IMPASSE: Decimal("2"),
+    Route.DISPOSITIVE: Decimal("3"),
+    Route.TRIAL_APPEAL: Decimal("6"),
+}
+
+
 def _workflow_commands(bundle: WorldBundle, arm: Arm, route: Route) -> list[Command]:
     resolution_verb = {
         Route.EARLY_SETTLEMENT: "settle_case",
@@ -561,11 +572,13 @@ def _workflow_commands(bundle: WorldBundle, arm: Arm, route: Route) -> list[Comm
         Route.DISPOSITIVE: "resolve_dispositive",
         Route.TRIAL_APPEAL: "try_and_appeal",
     }[route]
-    time_values = (
+    base_time_values = (
         (Decimal("600.00"), Decimal("300.00"))
         if arm is Arm.TRADITIONAL
         else (Decimal("450.00"), Decimal("250.00"))
     )
+    effort = _ROUTE_EFFORT_MULTIPLIER[route]
+    time_values = tuple(value * effort for value in base_time_values)
     reduction = Decimal("90.00") if arm is Arm.TRADITIONAL else Decimal("70.00")
     return [
         _command(1, "receive_referral", bundle, "intake_coordinator", {"referral_id": bundle.matter.referral_id}, ("receive_referral",), ("referral_summary",)),
